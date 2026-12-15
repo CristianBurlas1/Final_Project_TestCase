@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8"/>
+    <title id="head-title">test_report.html</title>
+      <style type="text/css">body {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  /* do not increase min-width as some may use split screens */
+  min-width: 800px;
+  color: #999;
+}
+
+h1 {
+  font-size: 24px;
+  color: black;
+}
+
+h2 {
+  font-size: 16px;
+  color: black;
+}
+
+p {
+  color: black;
+}
+
+a {
+  color: #999;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+/******************************
+ * SUMMARY INFORMATION
+ ******************************/
+#environment td {
+  padding: 5px;
+  border: 1px solid #e6e6e6;
+  vertical-align: top;
+}
+#environment tr:nth-child(odd) {
+  background-color: #f6f6f6;
+}
+#environment ul {
+  margin: 0;
+  padding: 0 20px;
+}
+
+/******************************
+ * TEST RESULT COLORS
+ ******************************/
+span.passed,
+.passed .col-result {
+  color: green;
+}
+
+span.skipped,
+span.xfailed,
+span.rerun,
+.skipped .col-result,
+.xfailed .col-result,
+.rerun .col-result {
+  color: orange;
+}
+
+span.error,
+span.failed,
+span.xpassed,
+.error .col-result,
+.failed .col-result,
+.xpassed .col-result {
+  color: red;
+}
+
+.col-links__extra {
+  margin-right: 3px;
+}
+
+/******************************
+ * RESULTS TABLE
+ *
+ * 1. Table Layout
+ * 2. Extra
+ * 3. Sorting items
+ *
+ ******************************/
+/*------------------
+ * 1. Table Layout
+ *------------------*/
+#results-table {
+  border: 1px solid #e6e6e6;
+  color: #999;
+  font-size: 12px;
+  width: 100%;
+}
+#results-table th,
+#results-table td {
+  padding: 5px;
+  border: 1px solid #e6e6e6;
+  text-align: left;
+}
+#results-table th {
+  font-weight: bold;
+}
+
+/*------------------
+ * 2. Extra
+ *------------------*/
+.logwrapper {
+  max-height: 230px;
+  overflow-y: scroll;
+  background-color: #e6e6e6;
+}
+.logwrapper.expanded {
+  max-height: none;
+}
+.logwrapper.expanded .logexpander:after {
+  content: "collapse [-]";
+}
+.logwrapper .logexpander {
+  z-index: 1;
+  position: sticky;
+  top: 10px;
+  width: max-content;
+  border: 1px solid;
+  border-radius: 3px;
+  padding: 5px 7px;
+  margin: 10px 0 10px calc(100% - 80px);
+  cursor: pointer;
+  background-color: #e6e6e6;
+}
+.logwrapper .logexpander:after {
+  content: "expand [+]";
+}
+.logwrapper .logexpander:hover {
+  color: #000;
+  border-color: #000;
+}
+.logwrapper .log {
+  min-height: 40px;
+  position: relative;
+  top: -50px;
+  height: calc(100% + 50px);
+  border: 1px solid #e6e6e6;
+  color: black;
+  display: block;
+  font-family: "Courier New", Courier, monospace;
+  padding: 5px;
+  padding-right: 80px;
+  white-space: pre-wrap;
+}
+
+div.media {
+  border: 1px solid #e6e6e6;
+  float: right;
+  height: 240px;
+  margin: 0 5px;
+  overflow: hidden;
+  width: 320px;
+}
+
+.media-container {
+  display: grid;
+  grid-template-columns: 25px auto 25px;
+  align-items: center;
+  flex: 1 1;
+  overflow: hidden;
+  height: 200px;
+}
+
+.media-container--fullscreen {
+  grid-template-columns: 0px auto 0px;
+}
+
+.media-container__nav--right,
+.media-container__nav--left {
+  text-align: center;
+  cursor: pointer;
+}
+
+.media-container__viewport {
+  cursor: pointer;
+  text-align: center;
+  height: inherit;
+}
+.media-container__viewport img,
+.media-container__viewport video {
+  object-fit: cover;
+  width: 100%;
+  max-height: 100%;
+}
+
+.media__name,
+.media__counter {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+  flex: 0 0 25px;
+  align-items: center;
+}
+
+.collapsible td:not(.col-links) {
+  cursor: pointer;
+}
+.collapsible td:not(.col-links):hover::after {
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+}
+
+.col-result {
+  width: 130px;
+}
+.col-result:hover::after {
+  content: " (hide details)";
+}
+
+.col-result.collapsed:hover::after {
+  content: " (show details)";
+}
+
+#environment-header h2:hover::after {
+  content: " (hide details)";
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+#environment-header.collapsed h2:hover::after {
+  content: " (show details)";
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/*------------------
+ * 3. Sorting items
+ *------------------*/
+.sortable {
+  cursor: pointer;
+}
+.sortable.desc:after {
+  content: " ";
+  position: relative;
+  left: 5px;
+  bottom: -12.5px;
+  border: 10px solid #4caf50;
+  border-bottom: 0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+.sortable.asc:after {
+  content: " ";
+  position: relative;
+  left: 5px;
+  bottom: 12.5px;
+  border: 10px solid #4caf50;
+  border-top: 0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+
+.hidden, .summary__reload__button.hidden {
+  display: none;
+}
+
+.summary__data {
+  flex: 0 0 550px;
+}
+.summary__reload {
+  flex: 1 1;
+  display: flex;
+  justify-content: center;
+}
+.summary__reload__button {
+  flex: 0 0 300px;
+  display: flex;
+  color: white;
+  font-weight: bold;
+  background-color: #4caf50;
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.summary__reload__button:hover {
+  background-color: #46a049;
+}
+.summary__spacer {
+  flex: 0 0 550px;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+}
+
+.filters,
+.collapse {
+  display: flex;
+  align-items: center;
+}
+.filters button,
+.collapse button {
+  color: #999;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.filters button:hover,
+.collapse button:hover {
+  color: #ccc;
+}
+
+.filter__label {
+  margin-right: 10px;
+}
+
+      </style>
+    
+  </head>
+  <body>
+    <h1 id="title">test_report.html</h1>
+    <p>Report generated on 15-Dec-2026 at 13:21:18 by <a href="https://pypi.python.org/pypi/pytest-html">pytest-html</a>
+        v4.2.0</p>
+    <div id="environment-header">
+      <h2>Environment</h2>
+    </div>
+    <table id="environment"></table>
+    <!-- TEMPLATES -->
+      <template id="template_environment_row">
+      <tr>
+        <td></td>
+        <td></td>
+      </tr>
+    </template>
+    <template id="template_results-table__body--empty">
+      <tbody class="results-table-row">
+        <tr id="not-found-message">
+          <td colspan="4">No results found. Check the filters.</td>
+        </tr>
+      </tbody>
+    </template>
+    <template id="template_results-table__tbody">
+      <tbody class="results-table-row">
+        <tr class="collapsible">
+        </tr>
+        <tr class="extras-row">
+          <td class="extra" colspan="4">
+            <div class="extraHTML"></div>
+            <div class="media">
+              <div class="media-container">
+                  <div class="media-container__nav--left">&lt;</div>
+                  <div class="media-container__viewport">
+                    <img src="" />
+                    <video controls>
+                      <source src="" type="video/mp4">
+                    </video>
+                  </div>
+                  <div class="media-container__nav--right">&gt;</div>
+                </div>
+                <div class="media__name"></div>
+                <div class="media__counter"></div>
+            </div>
+            <div class="logwrapper">
+              <div class="logexpander"></div>
+              <div class="log"></div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </template>
+    <!-- END TEMPLATES -->
+    <div class="summary">
+      <div class="summary__data">
+        <h2>Summary</h2>
+        <div class="additional-summary prefix">
+        </div>
+        <p class="run-count">53 tests took 00:03:35.</p>
+        <p class="filter">(Un)check the boxes to filter the results.</p>
+        <div class="summary__reload">
+          <div class="summary__reload__button hidden" onclick="location.reload()">
+            <div>There are still tests running. <br />Reload this page to get the latest results!</div>
+          </div>
+        </div>
+        <div class="summary__spacer"></div>
+        <div class="controls">
+          <div class="filters">
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="failed" disabled>
+            <span class="failed">0 Failed,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="passed" >
+            <span class="passed">53 Passed,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="skipped" disabled>
+            <span class="skipped">0 Skipped,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="xfailed" disabled>
+            <span class="xfailed">0 Expected failures,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="xpassed" disabled>
+            <span class="xpassed">0 Unexpected passes,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="error" disabled>
+            <span class="error">0 Errors,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="rerun" disabled>
+            <span class="rerun">0 Reruns</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="retried" disabled>
+            <span class="retried">0 Retried,</span>
+          </div>
+          <div class="collapse">
+            <button id="show_all_details">Show all details</button>&nbsp;/&nbsp;<button id="hide_all_details">Hide all details</button>
+          </div>
+        </div>
+      </div>
+      <div class="additional-summary summary">
+      </div>
+      <div class="additional-summary postfix">
+      </div>
+    </div>
+    <table id="results-table">
+      <thead id="results-table-head">
+        <tr>
+          <th class="sortable" data-column-type="result">Result</th>
+          <th class="sortable" data-column-type="testId">Test</th>
+          <th class="sortable" data-column-type="duration">Duration</th>
+          <th>Links</th>
+        </tr>
+      </thead>
+    </table>
+  <footer>
+    <div id="data-container" data-jsonblob="{&#34;environment&#34;: {&#34;Python&#34;: &#34;3.13.1&#34;, &#34;Platform&#34;: &#34;Windows-10-10.0.19045-SP0&#34;, &#34;Packages&#34;: {&#34;pytest&#34;: &#34;9.2.0&#34;, &#34;pluggy&#34;: &#34;1.7.0&#34;}, &#34;Plugins&#34;: {&#34;html&#34;: &#34;4.2.0&#34;, &#34;metadata&#34;: &#34;3.1.1&#34;, &#34;rerunfailures&#34;: &#34;16.7&#34;, &#34;xdist&#34;: &#34;3.9.0&#34;}}, &#34;tests&#34;: {&#34;tests/test_cart.py::test_cart_shows_selected_product&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_cart.py::test_cart_shows_selected_product&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_cart.py::test_cart_shows_selected_product&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_cart.py::test_cart_displays_each_selected_product[Sauce Labs Backpack]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_cart.py::test_cart_displays_each_selected_product[Sauce Labs Backpack]&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_cart.py::test_cart_displays_each_selected_product[Sauce Labs Backpack]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_cart.py::test_cart_displays_each_selected_product[Sauce Labs Bike Light]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_cart.py::test_cart_displays_each_selected_product[Sauce Labs Bike Light]&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_cart.py::test_cart_displays_each_selected_product[Sauce Labs Bike Light]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_cart.py::test_cart_displays_each_selected_product[Sauce Labs Bolt T-Shirt]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_cart.py::test_cart_displays_each_selected_product[Sauce Labs Bolt T-Shirt]&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_cart.py::test_cart_displays_each_selected_product[Sauce Labs Bolt T-Shirt]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_cart.py::test_cart_displays_each_selected_product[Sauce Labs Fleece Jacket]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_cart.py::test_cart_displays_each_selected_product[Sauce Labs Fleece Jacket]&#34;, &#34;duration&#34;: &#34;00:00:05&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_cart.py::test_cart_displays_each_selected_product[Sauce Labs Fleece Jacket]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:05&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_cart.py::test_cart_displays_each_selected_product[Sauce Labs Onesie]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_cart.py::test_cart_displays_each_selected_product[Sauce Labs Onesie]&#34;, &#34;duration&#34;: &#34;00:00:05&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_cart.py::test_cart_displays_each_selected_product[Sauce Labs Onesie]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:05&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_cart.py::test_cart_displays_each_selected_product[Test.allTheThings() T-Shirt (Red)]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_cart.py::test_cart_displays_each_selected_product[Test.allTheThings() T-Shirt (Red)]&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_cart.py::test_cart_displays_each_selected_product[Test.allTheThings() T-Shirt (Red)]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_cart.py::test_removing_cart_item_leaves_cart_empty&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_cart.py::test_removing_cart_item_leaves_cart_empty&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_cart.py::test_removing_cart_item_leaves_cart_empty&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_cart.py::test_continue_shopping_returns_to_inventory&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_cart.py::test_continue_shopping_returns_to_inventory&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_cart.py::test_continue_shopping_returns_to_inventory&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_cart.py::test_cart_keeps_multiple_products_in_added_order&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_cart.py::test_cart_keeps_multiple_products_in_added_order&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_cart.py::test_cart_keeps_multiple_products_in_added_order&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_cart.py::test_removing_one_item_keeps_the_other_cart_item&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_cart.py::test_removing_one_item_keeps_the_other_cart_item&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_cart.py::test_removing_one_item_keeps_the_other_cart_item&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_checkout.py::test_empty_first_name_shows_required_field_error&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_checkout.py::test_empty_first_name_shows_required_field_error&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_checkout.py::test_empty_first_name_shows_required_field_error&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_inventory.py::test_inventory_displays_six_products&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_inventory.py::test_inventory_displays_six_products&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_inventory.py::test_inventory_displays_six_products&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_inventory.py::test_sort_products_by_price_low_to_high&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_inventory.py::test_sort_products_by_price_low_to_high&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_inventory.py::test_sort_products_by_price_low_to_high&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_inventory.py::test_add_product_updates_cart_badge&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_inventory.py::test_add_product_updates_cart_badge&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_inventory.py::test_add_product_updates_cart_badge&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_inventory.py::test_inventory_sorting_options[name-a-to-z]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_inventory.py::test_inventory_sorting_options[name-a-to-z]&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_inventory.py::test_inventory_sorting_options[name-a-to-z]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_inventory.py::test_inventory_sorting_options[name-z-to-a]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_inventory.py::test_inventory_sorting_options[name-z-to-a]&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_inventory.py::test_inventory_sorting_options[name-z-to-a]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_inventory.py::test_inventory_sorting_options[price-high-to-low]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_inventory.py::test_inventory_sorting_options[price-high-to-low]&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_inventory.py::test_inventory_sorting_options[price-high-to-low]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_inventory.py::test_inventory_add_remove_button_toggles_for_each_product[Sauce Labs Backpack]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_inventory.py::test_inventory_add_remove_button_toggles_for_each_product[Sauce Labs Backpack]&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_inventory.py::test_inventory_add_remove_button_toggles_for_each_product[Sauce Labs Backpack]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_inventory.py::test_inventory_add_remove_button_toggles_for_each_product[Sauce Labs Bike Light]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_inventory.py::test_inventory_add_remove_button_toggles_for_each_product[Sauce Labs Bike Light]&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_inventory.py::test_inventory_add_remove_button_toggles_for_each_product[Sauce Labs Bike Light]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_inventory.py::test_inventory_add_remove_button_toggles_for_each_product[Sauce Labs Bolt T-Shirt]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_inventory.py::test_inventory_add_remove_button_toggles_for_each_product[Sauce Labs Bolt T-Shirt]&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_inventory.py::test_inventory_add_remove_button_toggles_for_each_product[Sauce Labs Bolt T-Shirt]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_inventory.py::test_inventory_add_remove_button_toggles_for_each_product[Sauce Labs Fleece Jacket]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_inventory.py::test_inventory_add_remove_button_toggles_for_each_product[Sauce Labs Fleece Jacket]&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_inventory.py::test_inventory_add_remove_button_toggles_for_each_product[Sauce Labs Fleece Jacket]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_inventory.py::test_inventory_add_remove_button_toggles_for_each_product[Sauce Labs Onesie]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_inventory.py::test_inventory_add_remove_button_toggles_for_each_product[Sauce Labs Onesie]&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_inventory.py::test_inventory_add_remove_button_toggles_for_each_product[Sauce Labs Onesie]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_inventory.py::test_inventory_add_remove_button_toggles_for_each_product[Test.allTheThings() T-Shirt (Red)]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_inventory.py::test_inventory_add_remove_button_toggles_for_each_product[Test.allTheThings() T-Shirt (Red)]&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_inventory.py::test_inventory_add_remove_button_toggles_for_each_product[Test.allTheThings() T-Shirt (Red)]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_inventory.py::test_each_product_opens_its_matching_details_page[Sauce Labs Backpack]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_inventory.py::test_each_product_opens_its_matching_details_page[Sauce Labs Backpack]&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_inventory.py::test_each_product_opens_its_matching_details_page[Sauce Labs Backpack]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_inventory.py::test_each_product_opens_its_matching_details_page[Sauce Labs Bike Light]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_inventory.py::test_each_product_opens_its_matching_details_page[Sauce Labs Bike Light]&#34;, &#34;duration&#34;: &#34;00:00:06&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_inventory.py::test_each_product_opens_its_matching_details_page[Sauce Labs Bike Light]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:06&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_inventory.py::test_each_product_opens_its_matching_details_page[Sauce Labs Bolt T-Shirt]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_inventory.py::test_each_product_opens_its_matching_details_page[Sauce Labs Bolt T-Shirt]&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_inventory.py::test_each_product_opens_its_matching_details_page[Sauce Labs Bolt T-Shirt]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_inventory.py::test_each_product_opens_its_matching_details_page[Sauce Labs Fleece Jacket]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_inventory.py::test_each_product_opens_its_matching_details_page[Sauce Labs Fleece Jacket]&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_inventory.py::test_each_product_opens_its_matching_details_page[Sauce Labs Fleece Jacket]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_inventory.py::test_each_product_opens_its_matching_details_page[Sauce Labs Onesie]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_inventory.py::test_each_product_opens_its_matching_details_page[Sauce Labs Onesie]&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_inventory.py::test_each_product_opens_its_matching_details_page[Sauce Labs Onesie]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_inventory.py::test_each_product_opens_its_matching_details_page[Test.allTheThings() T-Shirt (Red)]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_inventory.py::test_each_product_opens_its_matching_details_page[Test.allTheThings() T-Shirt (Red)]&#34;, &#34;duration&#34;: &#34;00:00:05&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_inventory.py::test_each_product_opens_its_matching_details_page[Test.allTheThings() T-Shirt (Red)]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:05&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_inventory.py::test_reset_app_state_clears_the_cart&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_inventory.py::test_reset_app_state_clears_the_cart&#34;, &#34;duration&#34;: &#34;00:00:06&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_inventory.py::test_reset_app_state_clears_the_cart&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:06&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_login.py::test_valid_credentials_open_inventory&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_login.py::test_valid_credentials_open_inventory&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_login.py::test_valid_credentials_open_inventory&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_login.py::test_invalid_credentials_show_authentication_error[invalid-username]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_login.py::test_invalid_credentials_show_authentication_error[invalid-username]&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_login.py::test_invalid_credentials_show_authentication_error[invalid-username]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_login.py::test_invalid_credentials_show_authentication_error[invalid-password]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_login.py::test_invalid_credentials_show_authentication_error[invalid-password]&#34;, &#34;duration&#34;: &#34;00:00:05&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_login.py::test_invalid_credentials_show_authentication_error[invalid-password]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:05&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_login.py::test_locked_out_account_is_rejected&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_login.py::test_locked_out_account_is_rejected&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_login.py::test_locked_out_account_is_rejected&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_login.py::test_missing_credentials_show_required_field_error[missing-username]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_login.py::test_missing_credentials_show_required_field_error[missing-username]&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_login.py::test_missing_credentials_show_required_field_error[missing-username]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_login.py::test_missing_credentials_show_required_field_error[missing-password]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_login.py::test_missing_credentials_show_required_field_error[missing-password]&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_login.py::test_missing_credentials_show_required_field_error[missing-password]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_login.py::test_missing_credentials_show_required_field_error[missing-both]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_login.py::test_missing_credentials_show_required_field_error[missing-both]&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_login.py::test_missing_credentials_show_required_field_error[missing-both]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_login.py::test_password_field_masks_entered_text&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_login.py::test_password_field_masks_entered_text&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_login.py::test_password_field_masks_entered_text&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_login.py::test_valid_login_succeeds_after_an_invalid_attempt&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_login.py::test_valid_login_succeeds_after_an_invalid_attempt&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_login.py::test_valid_login_succeeds_after_an_invalid_attempt&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_login.py::test_login_can_be_submitted_with_enter_key&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_login.py::test_login_can_be_submitted_with_enter_key&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_login.py::test_login_can_be_submitted_with_enter_key&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_login.py::test_login_error_can_be_dismissed&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_login.py::test_login_error_can_be_dismissed&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_login.py::test_login_error_can_be_dismissed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_logout.py::test_logout_returns_to_login&#34;: [{&#34;extras&#34;: [{&#34;name&#34;: &#34;Logout success screenshot&#34;, &#34;format_type&#34;: &#34;image&#34;, &#34;content&#34;: &#34;data:image/png;base64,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u39tkwfhKwOnvPCeV/Q3ajFg5uLJl3w8AAAHp30eAA4lt9/9v3z03v+4Ir/VnoSZ0SL/ypvvfezRA8J8SD1Cn+orHs75fLs9GbnxOQXnp8u48LwDvu2tce7X5j16z7UXZNd1mm/08ewLr73nseKvfSb27nTdtMfoke96XXwivnFj9UtPzBo/4HPX3Fe5K/wd0kW935+N+93wz7hk6lPzbu1z3p7db35en28VP/rfXQ/yEvrMFpfc/OiP9y1/cqvU8i++K8yH9EH4UelDk6/d+16A+gP7yKPCPAAckvZ5APhw27RwSPdvleVd+7P7b+6494n5XYnqF39y0013llWHAff+dvIXAgBwotE+DwAfahuW/qRsd8jtfU3H/V9/1zjW4oJrr7801T5euzsAACcgeR4APtRatko9xF553+2pl8bt7VqfeKPy0W+N/1kihHM++08BADgB6W8PAB9u7/vmvD3y/+Ohh4blBgDgxCPPA8CH3q431j1037T5D6/63cZ43cvgM1rktrti6H8MH/AZ740DgBOUPA8AAADR4/l5AAAAiB55HgAAAKJHngcAAIDokecBAAAgeuR5AAAAiB55HgAAAKJHngcAAIDokecBAAAgeuR5AAAAiB55HgAAAKJHngcAAIDokecBAAAgeuR5AAAAiB55HgAAAKJHngcAAIDokecBAAAgeuR5AAAAiB55HgAAAKJHngcAAIDokecBAAAgeuR5AAAAiB55HgAAAKJHngcAAIDokecBAAAgeuR5AAAAiB55HgAAAKJHngcAAIDokecBAAAgeuR5AAAAiB55HgAAAKJHngcAAIDokecBAAAgeuR5AAAAiB55HgAAAKJHngcAAIDokecBAAAgeuR5AAAAiB55HgAAAKJHngcAAIDokecBAAAgehoHYPc74a3dyb//mhwAAODD7aRGHwnJPyc3Sv0NJzB5nhPdSbW7/vr27lOaNDm56ckf+Yj/EgAAPux279799ttv79xRe9JHG/21iUTDieukbbt2BDhhvfnWRxs1/tippwYAAKLmL2+++fbuXeHUkwOckLRGcuJKtswL8wAA0ZW8kEteziUv6gKckOR5TlS73/nr27uFeQCASEteziUv6oK3IHFCkuc5Ub2VemY+AAAQcamLurd2BzjxyPOcqHa/89GPfjQAABBxJ598svZ5TkzyPCeov+5+p1Gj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Wc2vPbv6juqTmoTdla9sf+WVN9e/2ajXlbmjzvR4PAAcH07atmtHgBPPX2t2nnbaaQH4W3yh8juBD6fdu3bXJP56cqzxx/beqf/Tpn7z37ph5Kcu2TPlN6W/++b/Zf3oXz/RKvAh96vcfw/A32Lbtm0nZZ4S4ASjfR4Aoq9R40anvev/9MTuvxw44eRGWuYB4JVwomEAABAASURBVHgizwPAcSk74/JTN3z7vlfWdzqt7al/3VSx9f71f/3nK5tpnAeA44U8DwDHpcYfH3VtmwtXv/7rP70+rzqceWazCdee1inzpAAAHCfkeQA4XjU+uVPHlp0CAHBc8n11AAAAED3yPAAAAESPPA8AAADRI88DAABA9MjzAAAAED3yPAAAAESPPA8AAADRI88DAABA9MjzAAAAED3yPAAAAESPPA/A4TopAMecXzQADpM8D8DhKmh6VgCOMb9oABwmeR6Aw/W10y7QcgjH1EnpX7QAAIdBngfgcOXFsu7NvubzTc+S6uGoS/5aJX+5kr9iyV+0AACH4aRtu3YEOPH8tWbnaaedFgAAiL5t27adlHlKgBOM9nkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB6Ggc4UW3bti0AAABEk/Z5AAAAiB7t85y48jp3CgAARF/58hUBTjza5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAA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yPMAAAAQPfI8AAAARI88DwAAANEjzwMAAED0yPMAAAAQPfI8AAAARI88DwAAANEjzwMAAED0yPMAAAAQPfI8AAAARI88DwAAANEjzwMAAED0yPMAAAAQPfI8AAAARI88DwAAANEjzwMAAED0yPMAAAAQPfI8AAAARI88DwAAANEjzwMAAED0yPMAAAAQPfI8AAAARI88DwAAANEjz3OC2lG7s81Z/xQAAIi4Nmedlby0C3Dikec5QZ3UuNElXS8KAABE3CVduyYv7QKceE7atmtHgBPQ7ne2vbb5gksvDQAARNnzjz9+2idbhkaaKjnh+NBzomr0kaYZH7/rv/8nAAAQWcnLueRFnTDPicnnnhNXk2Yf6/aFriI9AEBEJS/kkpdzyYu6ACck/e050dVu/8uO+Btz5s59atmyij/+MQAA8OHW5qx/uqTrRcMGD062zAvznMjkeUg9S79j+xt/3bW7aZNTAgAAH247anee1LhR02a62XOik+cBAAAgetzQAgAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOiR5wEAACB65HkAAACIHnkeAAAAokeeBwAAgOj5/wEAAP//ajIr3wAAAAZJREFUAwBiNyDACIlB4QAAAABJRU5ErkJggg==&#34;, &#34;mime_type&#34;: &#34;image/png&#34;, &#34;extension&#34;: &#34;png&#34;}], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_logout.py::test_logout_returns_to_login&#34;, &#34;duration&#34;: &#34;00:00:06&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_logout.py::test_logout_returns_to_login&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:06&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_logout.py::test_logout_returns_to_login_from_nonempty_cart&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_logout.py::test_logout_returns_to_login_from_nonempty_cart&#34;, &#34;duration&#34;: &#34;00:00:05&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_logout.py::test_logout_returns_to_login_from_nonempty_cart&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:05&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_order.py::test_order_totals_and_successful_completion&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_order.py::test_order_totals_and_successful_completion&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_order.py::test_order_totals_and_successful_completion&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_order.py::test_overview_lists_two_selected_products&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_order.py::test_overview_lists_two_selected_products&#34;, &#34;duration&#34;: &#34;00:00:05&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_order.py::test_overview_lists_two_selected_products&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:05&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_order.py::test_overview_lists_all_selected_products&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_order.py::test_overview_lists_all_selected_products&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_order.py::test_overview_lists_all_selected_products&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_order.py::test_two_product_order_totals_match_line_item_prices&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_order.py::test_two_product_order_totals_match_line_item_prices&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_order.py::test_two_product_order_totals_match_line_item_prices&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_order.py::test_all_product_order_totals_match_line_item_prices&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_order.py::test_all_product_order_totals_match_line_item_prices&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_order.py::test_all_product_order_totals_match_line_item_prices&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_order.py::test_six_product_order_tax_matches_eight_percent&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_order.py::test_six_product_order_tax_matches_eight_percent&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_order.py::test_six_product_order_tax_matches_eight_percent&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_order.py::test_multi_product_order_can_be_completed&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_order.py::test_multi_product_order_can_be_completed&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_order.py::test_multi_product_order_can_be_completed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_order.py::test_back_home_returns_to_inventory_after_order&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_order.py::test_back_home_returns_to_inventory_after_order&#34;, &#34;duration&#34;: &#34;00:00:04&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_order.py::test_back_home_returns_to_inventory_after_order&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:04&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/test_order.py::test_completed_order_clears_cart&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_order.py::test_completed_order_clears_cart&#34;, &#34;duration&#34;: &#34;00:00:05&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_order.py::test_completed_order_clears_cart&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:05&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}]}, &#34;renderCollapsed&#34;: [&#34;passed&#34;], &#34;initialSort&#34;: &#34;result&#34;, &#34;title&#34;: &#34;test_report.html&#34;}"></div>
+    <script>
+      (function(){function r(e,n,t){function o(i,f){if(!n[i]){if(!e[i]){var c="function"==typeof require&&require;if(!f&&c)return c(i,!0);if(u)return u(i,!0);var a=new Error("Cannot find module '"+i+"'");throw a.code="MODULE_NOT_FOUND",a}var p=n[i]={exports:{}};e[i][0].call(p.exports,function(r){var n=e[i][1][r];return o(n||r)},p,p.exports,r,e,n,t)}return n[i].exports}for(var u="function"==typeof require&&require,i=0;i<t.length;i++)o(t[i]);return o}return r})()({1:[function(require,module,exports){
+const { getCollapsedCategory, setCollapsedIds } = require('./storage.js')
+
+class DataManager {
+    setManager(data) {
+        const collapsedCategories = [...getCollapsedCategory(data.renderCollapsed)]
+        const collapsedIds = []
+        const tests = Object.values(data.tests).flat().map((test, index) => {
+            const collapsed = collapsedCategories.includes(test.result.toLowerCase())
+            const id = `test_${index}`
+            if (collapsed) {
+                collapsedIds.push(id)
+            }
+            return {
+                ...test,
+                id,
+                collapsed,
+            }
+        })
+        const dataBlob = { ...data, tests }
+        this.data = { ...dataBlob }
+        this.renderData = { ...dataBlob }
+        setCollapsedIds(collapsedIds)
+    }
+
+    get allData() {
+        return { ...this.data }
+    }
+
+    resetRender() {
+        this.renderData = { ...this.data }
+    }
+
+    setRender(data) {
+        this.renderData.tests = [...data]
+    }
+
+    toggleCollapsedItem(id) {
+        this.renderData.tests = this.renderData.tests.map((test) =>
+            test.id === id ? { ...test, collapsed: !test.collapsed } : test,
+        )
+    }
+
+    set allCollapsed(collapsed) {
+        this.renderData = { ...this.renderData, tests: [...this.renderData.tests.map((test) => (
+            { ...test, collapsed }
+        ))] }
+    }
+
+    get testSubset() {
+        return [...this.renderData.tests]
+    }
+
+    get environment() {
+        return this.renderData.environment
+    }
+
+    get initialSort() {
+        return this.data.initialSort
+    }
+}
+
+module.exports = {
+    manager: new DataManager(),
+}
+
+},{"./storage.js":8}],2:[function(require,module,exports){
+const mediaViewer = require('./mediaviewer.js')
+const templateEnvRow = document.getElementById('template_environment_row')
+const templateResult = document.getElementById('template_results-table__tbody')
+
+function htmlToElements(html) {
+    const temp = document.createElement('template')
+    temp.innerHTML = html
+    return temp.content.childNodes
+}
+
+const find = (selector, elem) => {
+    if (!elem) {
+        elem = document
+    }
+    return elem.querySelector(selector)
+}
+
+const findAll = (selector, elem) => {
+    if (!elem) {
+        elem = document
+    }
+    return [...elem.querySelectorAll(selector)]
+}
+
+const dom = {
+    getStaticRow: (key, value) => {
+        const envRow = templateEnvRow.content.cloneNode(true)
+        const isObj = typeof value === 'object' && value !== null
+        const values = isObj ? Object.keys(value).map((k) => `${k}: ${value[k]}`) : null
+
+        const valuesElement = htmlToElements(
+            values ? `<ul>${values.map((val) => `<li>${val}</li>`).join('')}<ul>` : `<div>${value}</div>`)[0]
+        const td = findAll('td', envRow)
+        td[0].textContent = key
+        td[1].appendChild(valuesElement)
+
+        return envRow
+    },
+    getResultTBody: ({ testId, id, log, extras, resultsTableRow, tableHtml, result, collapsed }) => {
+        const resultBody = templateResult.content.cloneNode(true)
+        resultBody.querySelector('tbody').classList.add(result.toLowerCase())
+        resultBody.querySelector('tbody').id = testId
+        resultBody.querySelector('.collapsible').dataset.id = id
+
+        resultsTableRow.forEach((html) => {
+            const t = document.createElement('template')
+            t.innerHTML = html
+            resultBody.querySelector('.collapsible').appendChild(t.content)
+        })
+
+        if (log) {
+            // Wrap lines starting with "E" with span.error to color those lines red
+            const wrappedLog = log.replace(/^E.*$/gm, (match) => `<span class="error">${match}</span>`)
+            resultBody.querySelector('.log').innerHTML = wrappedLog
+        } else {
+            resultBody.querySelector('.log').remove()
+        }
+
+        if (collapsed) {
+            resultBody.querySelector('.collapsible > .col-result')?.classList.add('collapsed')
+            resultBody.querySelector('.extras-row').classList.add('hidden')
+        } else {
+            resultBody.querySelector('.collapsible > .col-result')?.classList.remove('collapsed')
+        }
+
+        const media = []
+        extras?.forEach(({ name, format_type, content }) => {
+            if (['image', 'video'].includes(format_type)) {
+                media.push({ path: content, name, format_type })
+            }
+
+            if (format_type === 'html') {
+                resultBody.querySelector('.extraHTML').insertAdjacentHTML('beforeend', `<div>${content}</div>`)
+            }
+        })
+        mediaViewer.setup(resultBody, media)
+
+        // Add custom html from the pytest_html_results_table_html hook
+        tableHtml?.forEach((item) => {
+            resultBody.querySelector('td[class="extra"]').insertAdjacentHTML('beforeend', item)
+        })
+
+        return resultBody
+    },
+}
+
+module.exports = {
+    dom,
+    htmlToElements,
+    find,
+    findAll,
+}
+
+},{"./mediaviewer.js":6}],3:[function(require,module,exports){
+const { manager } = require('./datamanager.js')
+const { doSort } = require('./sort.js')
+const storageModule = require('./storage.js')
+
+const getFilteredSubSet = (filter) =>
+    manager.allData.tests.filter(({ result }) => filter.includes(result.toLowerCase()))
+
+const doInitFilter = () => {
+    const currentFilter = storageModule.getVisible()
+    const filteredSubset = getFilteredSubSet(currentFilter)
+    manager.setRender(filteredSubset)
+}
+
+const doFilter = (type, show) => {
+    if (show) {
+        storageModule.showCategory(type)
+    } else {
+        storageModule.hideCategory(type)
+    }
+
+    const currentFilter = storageModule.getVisible()
+    const filteredSubset = getFilteredSubSet(currentFilter)
+    manager.setRender(filteredSubset)
+
+    const sortColumn = storageModule.getSort()
+    doSort(sortColumn, true)
+}
+
+module.exports = {
+    doFilter,
+    doInitFilter,
+}
+
+},{"./datamanager.js":1,"./sort.js":7,"./storage.js":8}],4:[function(require,module,exports){
+const { redraw, bindEvents, renderStatic } = require('./main.js')
+const { doInitFilter } = require('./filter.js')
+const { doInitSort } = require('./sort.js')
+const { manager } = require('./datamanager.js')
+const data = JSON.parse(document.getElementById('data-container').dataset.jsonblob)
+
+function init() {
+    manager.setManager(data)
+    doInitFilter()
+    doInitSort()
+    renderStatic()
+    redraw()
+    bindEvents()
+}
+
+init()
+
+},{"./datamanager.js":1,"./filter.js":3,"./main.js":5,"./sort.js":7}],5:[function(require,module,exports){
+const { dom, find, findAll } = require('./dom.js')
+const { manager } = require('./datamanager.js')
+const { doSort } = require('./sort.js')
+const { doFilter } = require('./filter.js')
+const {
+    getVisible,
+    getCollapsedIds,
+    setCollapsedIds,
+    getSort,
+    getSortDirection,
+    possibleFilters,
+} = require('./storage.js')
+
+const removeChildren = (node) => {
+    while (node.firstChild) {
+        node.removeChild(node.firstChild)
+    }
+}
+
+const renderStatic = () => {
+    const renderEnvironmentTable = () => {
+        const environment = manager.environment
+        const rows = Object.keys(environment).map((key) => dom.getStaticRow(key, environment[key]))
+        const table = document.getElementById('environment')
+        removeChildren(table)
+        rows.forEach((row) => table.appendChild(row))
+    }
+    renderEnvironmentTable()
+}
+
+const addItemToggleListener = (elem) => {
+    elem.addEventListener('click', ({ target }) => {
+        const id = target.parentElement.dataset.id
+        manager.toggleCollapsedItem(id)
+
+        const collapsedIds = getCollapsedIds()
+        if (collapsedIds.includes(id)) {
+            const updated = collapsedIds.filter((item) => item !== id)
+            setCollapsedIds(updated)
+        } else {
+            collapsedIds.push(id)
+            setCollapsedIds(collapsedIds)
+        }
+        redraw()
+    })
+}
+
+const renderContent = (tests) => {
+    const sortAttr = getSort(manager.initialSort)
+    const sortAsc = JSON.parse(getSortDirection())
+    const rows = tests.map(dom.getResultTBody)
+    const table = document.getElementById('results-table')
+    const tableHeader = document.getElementById('results-table-head')
+
+    const newTable = document.createElement('table')
+    newTable.id = 'results-table'
+
+    // remove all sorting classes and set the relevant
+    findAll('.sortable', tableHeader).forEach((elem) => elem.classList.remove('asc', 'desc'))
+    tableHeader.querySelector(`.sortable[data-column-type="${sortAttr}"]`)?.classList.add(sortAsc ? 'desc' : 'asc')
+    newTable.appendChild(tableHeader)
+
+    if (!rows.length) {
+        const emptyTable = document.getElementById('template_results-table__body--empty').content.cloneNode(true)
+        newTable.appendChild(emptyTable)
+    } else {
+        rows.forEach((row) => {
+            if (!!row) {
+                findAll('.collapsible td:not(.col-links', row).forEach(addItemToggleListener)
+                find('.logexpander', row).addEventListener('click',
+                    (evt) => evt.target.parentNode.classList.toggle('expanded'),
+                )
+                newTable.appendChild(row)
+            }
+        })
+    }
+
+    table.replaceWith(newTable)
+}
+
+const renderDerived = () => {
+    const currentFilter = getVisible()
+    possibleFilters.forEach((result) => {
+        const input = document.querySelector(`input[data-test-result="${result}"]`)
+        input.checked = currentFilter.includes(result)
+    })
+}
+
+const bindEvents = () => {
+    const filterColumn = (evt) => {
+        const { target: element } = evt
+        const { testResult } = element.dataset
+
+        doFilter(testResult, element.checked)
+        const collapsedIds = getCollapsedIds()
+        const updated = manager.renderData.tests.map((test) => {
+            return {
+                ...test,
+                collapsed: collapsedIds.includes(test.id),
+            }
+        })
+        manager.setRender(updated)
+        redraw()
+    }
+
+    const header = document.getElementById('environment-header')
+    header.addEventListener('click', () => {
+        const table = document.getElementById('environment')
+        table.classList.toggle('hidden')
+        header.classList.toggle('collapsed')
+    })
+
+    findAll('input[name="filter_checkbox"]').forEach((elem) => {
+        elem.addEventListener('click', filterColumn)
+    })
+
+    findAll('.sortable').forEach((elem) => {
+        elem.addEventListener('click', (evt) => {
+            const { target: element } = evt
+            const { columnType } = element.dataset
+            doSort(columnType)
+            redraw()
+        })
+    })
+
+    document.getElementById('show_all_details').addEventListener('click', () => {
+        manager.allCollapsed = false
+        setCollapsedIds([])
+        redraw()
+    })
+    document.getElementById('hide_all_details').addEventListener('click', () => {
+        manager.allCollapsed = true
+        const allIds = manager.renderData.tests.map((test) => test.id)
+        setCollapsedIds(allIds)
+        redraw()
+    })
+}
+
+const redraw = () => {
+    const { testSubset } = manager
+
+    renderContent(testSubset)
+    renderDerived()
+}
+
+module.exports = {
+    redraw,
+    bindEvents,
+    renderStatic,
+}
+
+},{"./datamanager.js":1,"./dom.js":2,"./filter.js":3,"./sort.js":7,"./storage.js":8}],6:[function(require,module,exports){
+class MediaViewer {
+    constructor(assets) {
+        this.assets = assets
+        this.index = 0
+    }
+
+    nextActive() {
+        this.index = this.index === this.assets.length - 1 ? 0 : this.index + 1
+        return [this.activeFile, this.index]
+    }
+
+    prevActive() {
+        this.index = this.index === 0 ? this.assets.length - 1 : this.index -1
+        return [this.activeFile, this.index]
+    }
+
+    get currentIndex() {
+        return this.index
+    }
+
+    get activeFile() {
+        return this.assets[this.index]
+    }
+}
+
+
+const setup = (resultBody, assets) => {
+    if (!assets.length) {
+        resultBody.querySelector('.media').classList.add('hidden')
+        return
+    }
+
+    const mediaViewer = new MediaViewer(assets)
+    const container = resultBody.querySelector('.media-container')
+    const leftArrow = resultBody.querySelector('.media-container__nav--left')
+    const rightArrow = resultBody.querySelector('.media-container__nav--right')
+    const mediaName = resultBody.querySelector('.media__name')
+    const counter = resultBody.querySelector('.media__counter')
+    const imageEl = resultBody.querySelector('img')
+    const sourceEl = resultBody.querySelector('source')
+    const videoEl = resultBody.querySelector('video')
+
+    const setImg = (media, index) => {
+        if (media?.format_type === 'image') {
+            imageEl.src = media.path
+
+            imageEl.classList.remove('hidden')
+            videoEl.classList.add('hidden')
+        } else if (media?.format_type === 'video') {
+            sourceEl.src = media.path
+
+            videoEl.classList.remove('hidden')
+            imageEl.classList.add('hidden')
+        }
+
+        mediaName.innerText = media?.name
+        counter.innerText = `${index + 1} / ${assets.length}`
+    }
+    setImg(mediaViewer.activeFile, mediaViewer.currentIndex)
+
+    const moveLeft = () => {
+        const [media, index] = mediaViewer.prevActive()
+        setImg(media, index)
+    }
+    const doRight = () => {
+        const [media, index] = mediaViewer.nextActive()
+        setImg(media, index)
+    }
+    const openImg = () => {
+        window.open(mediaViewer.activeFile.path, '_blank')
+    }
+    if (assets.length === 1) {
+        container.classList.add('media-container--fullscreen')
+    } else {
+        leftArrow.addEventListener('click', moveLeft)
+        rightArrow.addEventListener('click', doRight)
+    }
+    imageEl.addEventListener('click', openImg)
+}
+
+module.exports = {
+    setup,
+}
+
+},{}],7:[function(require,module,exports){
+const { manager } = require('./datamanager.js')
+const storageModule = require('./storage.js')
+
+const genericSort = (list, key, ascending, customOrder) => {
+    let sorted
+    if (customOrder) {
+        sorted = list.sort((a, b) => {
+            const aValue = a.result.toLowerCase()
+            const bValue = b.result.toLowerCase()
+
+            const aIndex = customOrder.findIndex((item) => item.toLowerCase() === aValue)
+            const bIndex = customOrder.findIndex((item) => item.toLowerCase() === bValue)
+
+            // Compare the indices to determine the sort order
+            return aIndex - bIndex
+        })
+    } else {
+        sorted = list.sort((a, b) => a[key] === b[key] ? 0 : a[key] > b[key] ? 1 : -1)
+    }
+
+    if (ascending) {
+        sorted.reverse()
+    }
+    return sorted
+}
+
+const durationSort = (list, ascending) => {
+    const parseDuration = (duration) => {
+        if (duration.includes(':')) {
+            // If it's in the format "HH:mm:ss"
+            const [hours, minutes, seconds] = duration.split(':').map(Number)
+            return (hours * 3600 + minutes * 60 + seconds) * 1000
+        } else {
+            // If it's in the format "nnn ms"
+            return parseInt(duration)
+        }
+    }
+    const sorted = list.sort((a, b) => parseDuration(a['duration']) - parseDuration(b['duration']))
+    if (ascending) {
+        sorted.reverse()
+    }
+    return sorted
+}
+
+const doInitSort = () => {
+    const type = storageModule.getSort(manager.initialSort)
+    const ascending = storageModule.getSortDirection()
+    const list = manager.testSubset
+    const initialOrder = ['Error', 'Failed', 'Rerun', 'XFailed', 'XPassed', 'Skipped', 'Passed']
+
+    storageModule.setSort(type)
+    storageModule.setSortDirection(ascending)
+
+    if (type?.toLowerCase() === 'original') {
+        manager.setRender(list)
+    } else {
+        let sortedList
+        switch (type) {
+        case 'duration':
+            sortedList = durationSort(list, ascending)
+            break
+        case 'result':
+            sortedList = genericSort(list, type, ascending, initialOrder)
+            break
+        default:
+            sortedList = genericSort(list, type, ascending)
+            break
+        }
+        manager.setRender(sortedList)
+    }
+}
+
+const doSort = (type, skipDirection) => {
+    const newSortType = storageModule.getSort(manager.initialSort) !== type
+    const currentAsc = storageModule.getSortDirection()
+    let ascending
+    if (skipDirection) {
+        ascending = currentAsc
+    } else {
+        ascending = newSortType ? false : !currentAsc
+    }
+    storageModule.setSort(type)
+    storageModule.setSortDirection(ascending)
+
+    const list = manager.testSubset
+    const sortedList = type === 'duration' ? durationSort(list, ascending) : genericSort(list, type, ascending)
+    manager.setRender(sortedList)
+}
+
+module.exports = {
+    doInitSort,
+    doSort,
+}
+
+},{"./datamanager.js":1,"./storage.js":8}],8:[function(require,module,exports){
+const possibleFilters = [
+    'passed',
+    'skipped',
+    'failed',
+    'error',
+    'xfailed',
+    'xpassed',
+    'rerun',
+]
+
+const getVisible = () => {
+    const url = new URL(window.location.href)
+    const settings = new URLSearchParams(url.search).get('visible')
+    const lower = (item) => {
+        const lowerItem = item.toLowerCase()
+        if (possibleFilters.includes(lowerItem)) {
+            return lowerItem
+        }
+        return null
+    }
+    return settings === null ?
+        possibleFilters :
+        [...new Set(settings?.split(',').map(lower).filter((item) => item))]
+}
+
+const hideCategory = (categoryToHide) => {
+    const url = new URL(window.location.href)
+    const visibleParams = new URLSearchParams(url.search).get('visible')
+    const currentVisible = visibleParams ? visibleParams.split(',') : [...possibleFilters]
+    const settings = [...new Set(currentVisible)].filter((f) => f !== categoryToHide).join(',')
+
+    url.searchParams.set('visible', settings)
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const showCategory = (categoryToShow) => {
+    if (typeof window === 'undefined') {
+        return
+    }
+    const url = new URL(window.location.href)
+    const currentVisible = new URLSearchParams(url.search).get('visible')?.split(',').filter(Boolean) ||
+        [...possibleFilters]
+    const settings = [...new Set([categoryToShow, ...currentVisible])]
+    const noFilter = possibleFilters.length === settings.length || !settings.length
+
+    noFilter ? url.searchParams.delete('visible') : url.searchParams.set('visible', settings.join(','))
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const getSort = (initialSort) => {
+    const url = new URL(window.location.href)
+    let sort = new URLSearchParams(url.search).get('sort')
+    if (!sort) {
+        sort = initialSort || 'result'
+    }
+    return sort
+}
+
+const setSort = (type) => {
+    const url = new URL(window.location.href)
+    url.searchParams.set('sort', type)
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const getCollapsedCategory = (renderCollapsed) => {
+    let categories
+    if (typeof window !== 'undefined') {
+        const url = new URL(window.location.href)
+        const collapsedItems = new URLSearchParams(url.search).get('collapsed')
+        switch (true) {
+        case !renderCollapsed && collapsedItems === null:
+            categories = ['passed']
+            break
+        case collapsedItems?.length === 0 || /^["']{2}$/.test(collapsedItems):
+            categories = []
+            break
+        case /^all$/.test(collapsedItems) || collapsedItems === null && /^all$/.test(renderCollapsed):
+            categories = [...possibleFilters]
+            break
+        default:
+            categories = collapsedItems?.split(',').map((item) => item.toLowerCase()) || renderCollapsed
+            break
+        }
+    } else {
+        categories = []
+    }
+    return categories
+}
+
+const getSortDirection = () => JSON.parse(sessionStorage.getItem('sortAsc')) || false
+const setSortDirection = (ascending) => sessionStorage.setItem('sortAsc', ascending)
+
+const getCollapsedIds = () => JSON.parse(sessionStorage.getItem('collapsedIds')) || []
+const setCollapsedIds = (list) => sessionStorage.setItem('collapsedIds', JSON.stringify(list))
+
+module.exports = {
+    getVisible,
+    hideCategory,
+    showCategory,
+    getCollapsedIds,
+    setCollapsedIds,
+    getSort,
+    setSort,
+    getSortDirection,
+    setSortDirection,
+    getCollapsedCategory,
+    possibleFilters,
+}
+
+},{}]},{},[4]);
+    </script>
+  </footer>
+  </body>
+</html>
